@@ -25,7 +25,7 @@
 	async function fetch_text(url) {
 		if (!text_cache.has(url)) {
 			const request = fetch(resolve_asset(url)).then((response) => {
-				if (!response.ok) throw new Error(`could not load ${url} (${response.status})`);
+				if (!response.ok) throw new Error(`1: ${url} (${response.status})`);
 				return response.text();
 			}).catch((error) => {
 				text_cache.delete(url);
@@ -69,14 +69,13 @@
 		return html.replace(/\{\{\s*([\w.-]+)\s*\}\}/g, (_, path) => escape_html(get_value(context, path) ?? ''));
 	}
 
-	// Supported conditions: {"param":"show","equals":true}, {"param":"show","notEquals":false}, {"param":"show","exists":true}
 	function condition_matches(condition, context) {
 		if (!condition) return true;
 
 		const value = get_value(context.params, condition.param || '');
 
 		if (Object.hasOwn(condition, 'equals')) return value === condition.equals;
-		if (Object.hasOwn(condition, 'notEquals')) return value !== condition.notEquals;
+		if (Object.hasOwn(condition, 'not_equals')) return value !== condition.notEquals;
 		if (Object.hasOwn(condition, 'exists')) return (value !== undefined) === condition.exists;
 
 		return Boolean(value);
@@ -85,8 +84,8 @@
 	function resolve_layout(name, seen = new Set()) {
 		const layouts = config.layouts || {};
 		const selected = layouts[name] || (name === 'default' ? config.layout : null);
-		if (!selected) throw new Error(`unknown layout: ${name}`);
-		if (seen.has(name)) throw new Error(`circular layout inheritance: ${name}`);
+		if (!selected) throw new Error(`3: ${name}`);
+		if (seen.has(name)) throw new Error(`4: ${name}`);
 		seen.add(name);
 		const parent = selected.extends ? resolve_layout(selected.extends, seen) : {};
 		return { ...parent, ...selected };
@@ -111,7 +110,7 @@
 				script.src = resolve_asset(src);
 				script.async = false;
 				script.onload = resolve;
-				script.onerror = () => reject(new Error(`could not load script ${src}`));
+				script.onerror = () => reject(new Error(`2: ${src}`));
 				document.body.append(script);
 			}).catch((error) => {
 				script_cache.delete(src);
@@ -212,7 +211,7 @@
 
 			const header_url = layout.header;
 			const footer_url = layout.footer;
-			if (!header_url || !footer_url) throw new Error('layout must define header and footer fragments');
+			if (!header_url || !footer_url) throw new Error('5');
 
 			const section_entries = (page.sections || []).filter((entry) => {
 				const descriptor = typeof entry === "string" ? { src: entry } : entry;
@@ -294,14 +293,14 @@
 	window.addEventListener('popstate', render);
 
 	async function start() {
-		app = document.querySelector('#app');
+		app = document.querySelector('#u');
 		try {
 			config = JSON.parse(await fetch_text(CONFIG_URL));
 			await render();
 		}
 		catch (error) {
 			console.error(error);
-			app.innerHTML = `<main class="error"><h1>site configuration error</h1><p>${escape_html(error.message)}</p></main>`;
+			app.innerHTML = `<main class="error"><h1>site config error</h1><p>${escape_html(error.message)}</p></main>`;
 		}
 	}
 
