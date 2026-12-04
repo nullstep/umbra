@@ -1,0 +1,163 @@
+{
+	"domain": "masterofalltime.com",
+	"title": "Justice for Nozzles",
+	"description": "A demo of a tiny PHP/JS website system",
+	"default_layout": "default",
+	"styles": [
+		"css/site.css"
+	],
+	"layouts": {
+		"default": {
+			"header": "html/header.html",
+			"footer": "html/footer.html",
+			"header_class": "",
+			"footer_class": ""
+		},
+		"compact": {
+			"extends": "default",
+			"header_class": "compact-header",
+			"footer_class": "compact-footer"
+		}
+	},
+	"navigation": [
+		{
+			"label": "Home",
+			"url": "/"
+		},
+		{
+			"label": "About",
+			"url": "/about/"
+		},
+		{
+			"label": "Services",
+			"url": "/services/",
+			"children": [
+				{
+					"label": "Web design",
+					"url": "/services/web-design/"
+				},
+				{
+					"label": "Development",
+					"url": "/services/development/"
+				}
+			]
+		},
+		{
+			"label": "Contact",
+			"url": "/contact/"
+		}
+	],
+	"pages": [
+		{
+			"path": "/",
+			"title": "Home",
+			"meta": {
+				"description": "We don't fuck around",
+				"og_image": "/img/social.png"
+			},
+			"params": {
+				"show_promo": true
+			},
+			"sections": [
+				"html/home.html",
+				{
+					"src": "html/promo.html",
+					"when": {
+						"param": "show_promo",
+						"equals": true
+					},
+					"params": {
+						"message": "This optional promotional panel is controlled by JSON."
+					},
+					"css": "css/promo.css"
+				},
+				{
+					"src": "html/shared-callout.html",
+					"params": {
+						"heading": "A shared section",
+						"message": "This boring but reusable fragment can be passed different values wherever it is included."
+					}
+				}
+			]
+		},
+		{
+			"path": "/about/",
+			"title": "About us",
+			"meta": {
+				"description": "Learn about nozzles"
+			},
+			"sections": [
+				"html/about.html",
+				{
+					"src": "html/shared-callout.html",
+					"params": {
+						"heading": "More about other things",
+						"message": "The same HTML file, with different parameters."
+					}
+				}
+			]
+		},
+		{
+			"path": "/services/",
+			"title": "Services",
+			"sections": [
+				"html/services.html",
+				"html/shared-callout.html"
+			],
+			"params": {
+				"heading": "A shared section",
+				"message": "This HTML fragment is reused across multiple pages."
+			}
+		},
+		{
+			"path": "/services/web-design/",
+			"title": "Web design",
+			"sections": [
+				"html/web-design.html",
+				"html/shared-callout.html"
+			],
+			"params": {
+				"heading": "Oh look, a shared section",
+				"message": "Some shit about web design."
+			}
+		},
+		{
+			"path": "/services/development/",
+			"title": "Development",
+			"sections": [
+				"html/development.html",
+				"html/shared-callout.html"
+			],
+			"params": {
+				"heading": "Yes, another shared section",
+				"message": "Some bollocks about development."
+			}
+		},
+		{
+			"path": "/contact/",
+			"title": "Contact",
+			"layout": "compact",
+			"meta": {
+				"title": "Contact your local eggman",
+				"description": "Get in touch with the guy who sells eggs.",
+				"robots": "index,follow"
+			},
+			"sections": [
+				"html/contact.html"
+			],
+			"scripts": [
+				"js/contact.js"
+			]
+		}
+	],
+	"not_found": {
+		"title": "Page not found",
+		"meta": {
+			"title": "Page not found",
+			"robots": "noindex,follow"
+		},
+		"sections": [
+			"html/not-found.html"
+		]
+	}
+}

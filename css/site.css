@@ -1,0 +1,33 @@
+* { box-sizing: border-box; }
+:root { color-scheme: light; font: 16px/1.6 system-ui, sans-serif; color: #202936; background: #f5f7fa; }
+body { margin: 0; }
+a { color: #1457a6; }
+.site-header, .site-footer { color: white; background: #17283f; }
+.site-header { padding: 1rem max(1.25rem, calc((100% - 1080px) / 2)); }
+.header-inner { max-width: 1080px; margin: auto; display: flex; align-items: center; justify-content: space-between; gap: 2rem; }
+.brand { color: white; font-size: 1.25rem; font-weight: 750; text-decoration: none; white-space: nowrap; }
+.nav-list { display: flex; align-items: center; gap: .35rem; padding: 0; margin: 0; list-style: none; }
+.nav-item { position: relative; display: flex; align-items: center; }
+.nav-item > a { display: block; color: white; padding: .55rem .75rem; text-decoration: none; border-radius: .35rem; }
+.nav-item > a:hover, .nav-item > a[aria-current="page"] { background: #2d4564; }
+.dropdown-toggle { border: 0; color: white; background: transparent; cursor: pointer; padding: .5rem; }
+.nav-item .nav-list { display: none; position: absolute; z-index: 5; top: 100%; left: 0; min-width: 190px; padding: .4rem; background: #17283f; border-radius: .4rem; box-shadow: 0 8px 24px #0003; }
+.nav-item .nav-list .nav-list { top: 0; left: 100%; }
+.nav-item.open > .nav-list, .nav-item:focus-within > .nav-list, .nav-item:hover > .nav-list { display: block; }
+.nav-item .nav-list .nav-item { display: flex; }
+.nav-item .nav-list .nav-item > a { flex: 1; }
+main { max-width: 1080px; min-height: 65vh; margin: 2.5rem auto; padding: 0 1.25rem; }
+.hero { padding: 3.5rem; background: #e5edf7; border-radius: .8rem; }
+.hero h1 { margin-top: 0; font-size: clamp(2rem, 5vw, 3.4rem); line-height: 1.1; }
+.section { margin: 2rem 0; }
+.callout { padding: 1.5rem 2rem; background: white; border-radius: .4rem; }
+.button { display: inline-block; padding: .65rem 1rem; color: white; background: #1457a6; border-radius: .35rem; text-decoration: none; }
+.site-footer { padding: 1.5rem max(1.25rem, calc((100% - 1080px) / 2)); }
+.site-footer p { max-width: 1080px; margin: auto; }
+.loading, .error { padding: 2rem; }
+@media (max-width: 700px) {
+	.header-inner { align-items: flex-start; flex-direction: column; gap: .5rem; }
+	.nav-list { align-items: flex-start; flex-wrap: wrap; }
+	.nav-item .nav-list { position: static; box-shadow: none; }
+	.hero { padding: 2rem 1.25rem; }
+}
