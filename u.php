@@ -8,19 +8,17 @@ define('_U', [
 	'telephone' => '01234 567890'
 ]);
 
-$site = json_decode(file_get_contents('u.json'), true);
-$pages = $site['pages'];
+$config = json_decode(file_get_contents('u.json'), true);
+$pages = $config['pages'];
 $path = $_SERVER['REQUEST_URI'];
 $index = array_search($path, array_column($pages, 'path'));
-$page = $index !== false ? $pages[$index] : $site['not_found'];
-$meta = $page['meta'];
-$url = 'https://' . rtrim($site['domain'], '/') . ($page['path'] ?? '/');
+$page = $index !== false ? $pages[$index] : $config['not_found'];
+$meta = $page['meta'] ?? '';
+$url = 'https://' . rtrim($config['domain'], '/') . ($page['path'] ?? '/');
 $json = json_encode(_U, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);
 
 function render() {
-	$root = __DIR__;
-
-	$config = json_decode(file_get_contents($root . '/u.json'), true);
+	global $config;
 
 	if (!$config) {
 		echo '<p>no config file</p>';
@@ -62,6 +60,8 @@ function render() {
 		'query' => $_GET,
 		'params' => $page['params'] ?? []
 	];
+
+	$root = __DIR__;
 
 	$load = function($file) use ($root) {
 		$file = $root . '/' . ltrim($file, '/');
@@ -178,14 +178,14 @@ function render() {
 <head>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<meta name="description" content="<?php echo $meta['description']; ?>">
-	<title><?php echo $page['title'] . ' | ' . $site['title']; ?></title>
+	<meta name="description" content="<?php echo $meta['description'] ?? ''; ?>">
+	<title><?php echo $page['title'] . ' | ' . $config['title']; ?></title>
 	<link rel="icon" type="image/x-icon" href="/img/troll.ico">
 	<style>body.loading { visibility: hidden; }</style>
 	<script>window.U = <?php echo $json; ?>;</script>
 	<script defer src="/u.js"></script>
 	<meta property="og:title" content="<?php echo $meta['og_title'] ?? $page['title']; ?>">
-	<meta property="og:description" content="<?php echo $meta['og_description'] ?? $meta['description']; ?>">
+	<meta property="og:description" content="<?php echo $meta['og_description'] ?? $meta['description'] ?? ''; ?>">
 	<meta property="og:type" content="<?php echo $meta['og_type'] ?? ''; ?>">
 	<meta property="og:image" content="<?php echo $meta['og_image'] ?? ''; ?>">
 <?php echo ($index !== false) ? "\t" . '<link rel="canonical" href="' . $url . '">' . "\n" : ''; ?>

@@ -2,7 +2,7 @@
 	'use strict';
 
 	const SITE_ROOT = new URL('/', window.location.origin);
-	const CONFIG_URL = '/site.json';
+	const CONFIG_URL = '/u.json';
 
 	function resolve_asset(path) {
 		return new URL(path, SITE_ROOT).href;
