@@ -8,6 +8,8 @@ define('_U', [
 	'telephone' => '01234 567890'
 ]);
 
+// TODO: add cdn stuff
+
 $config = json_decode(file_get_contents('u.json'), true);
 $pages = $config['pages'];
 $path = $_SERVER['REQUEST_URI'];
@@ -59,29 +61,7 @@ $url = 'https://' . rtrim($config['domain'], '/') . ($page['path'] ?? '/');
 $json = json_encode(_U, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);
 
 function render() {
-	global $config;
-
-	if (!$config) {
-		echo '<p>no config file</p>';
-		return;
-	}
-
-	$path = '/' . trim(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '', '/') . '/';
-	$path = $path === '//' ? '/' : $path;
-
-	$page = null;
-
-	foreach ($config['pages'] as $candidate) {
-		$check = '/' . trim($candidate['path'], '/') . '/';
-		$check = $check === '//' ? '/' : $check;
-
-		if ($check === $path) {
-			$page = $candidate;
-			break;
-		}
-	}
-
-	$page ??= $config['not_found'] ?? [];
+	global $config, $page, $path;
 
 	$layout_name = $page['layout'] ?? $config['default_layout'] ?? 'default';
 	$layout = [];
@@ -102,10 +82,8 @@ function render() {
 		'params' => $page['params'] ?? []
 	];
 
-	$root = __DIR__;
-
-	$load = function($file) use ($root) {
-		$file = $root . '/' . ltrim($file, '/');
+	$load = function($file) {
+		$file = __DIR__ . '/' . ltrim($file, '/');
 		return is_file($file) ? file_get_contents($file) : '';
 	};
 
@@ -158,8 +136,8 @@ function render() {
 		if (array_key_exists('equals', $condition))
 			return $value === $condition['equals'];
 
-		if (array_key_exists('notEquals', $condition))
-			return $value !== $condition['notEquals'];
+		if (array_key_exists('not_equals', $condition))
+			return $value !== $condition['not_equals'];
 
 		if (array_key_exists('exists', $condition))
 			return isset($params[$condition['param'] ?? '']) === $condition['exists'];
