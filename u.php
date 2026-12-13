@@ -11,6 +11,47 @@ define('_U', [
 $config = json_decode(file_get_contents('u.json'), true);
 $pages = $config['pages'];
 $path = $_SERVER['REQUEST_URI'];
+
+switch ($path) {
+	case '/robots.txt': {
+		header('Content-Type: text/plain; charset=utf-8');
+		echo "User-agent: *\nDisallow:\nSitemap: https://{$config['domain']}/sitemap.xml\nAgentmap: https://{$config['domain']}/ard.json";
+		die;
+	}
+	case '/sitemap.xml': {
+		header('Content-Type: application/xml; charset=utf-8');
+		$urls = '';
+
+		if (count($pages)) {
+			foreach ($pages as $p) {
+				$urls .= '<url><loc>https://' . $config['domain'] . $p['path'] . '</loc></url>';
+			}
+		}
+
+		echo <<<HTML
+		<?xml version="1.0" encoding="UTF-8"?>
+		<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+			{$urls}
+		</urlset>
+		HTML;
+		die;
+	}
+	case '/llms.txt': {
+		header('Content-Type: text/plain; charset=utf-8');
+		header('Access-Control-Allow-Origin: *');
+		echo "# {$config['title']}\n> {$config['description']}\nBase URL: https://{$config['domain']}/\n";
+		die;
+	}
+	case '/ard.json': {
+		header('Content-Type: application/json; charset=utf-8');
+		header('Access-Control-Allow-Origin: *');
+
+		// TODO: output json
+
+		die;
+	}
+}
+
 $index = array_search($path, array_column($pages, 'path'));
 $page = $index !== false ? $pages[$index] : $config['not_found'];
 $meta = $page['meta'] ?? '';
@@ -172,6 +213,15 @@ function render() {
 	echo trim($html) . "\n";
 }
 
+$nonce = base64_encode(random_bytes(16));
+
+header("Content-Security-Policy: default-src 'self'; script-src 'self' 'nonce-{$nonce}' 'strict-dynamic'; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; img-src 'self' data:; font-src 'self' https://cdnjs.cloudflare.com https://fonts.gstatic.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests");
+header("Strict-Transport-Security: max-age=31536000; includeSubDomains", true);
+header("X-Content-Type-Options: nosniff", true);
+header("X-Frame-Options: DENY", true);
+header("Referrer-Policy: strict-origin-when-cross-origin", true);
+header("Permissions-Policy: geolocation=(), camera=(), microphone=()", true);
+
 ?>
 <!doctype html>
 <html lang="en">
@@ -180,10 +230,11 @@ function render() {
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<meta name="description" content="<?php echo $meta['description'] ?? ''; ?>">
 	<title><?php echo $page['title'] . ' | ' . $config['title']; ?></title>
-	<link rel="icon" type="image/x-icon" href="/img/troll.ico">
+	<link rel="icon" type="image/x-icon" href="/img/favicon.ico">
+	<link id="fa" rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css">
 	<style>body.loading { visibility: hidden; }</style>
-	<script>window.U = <?php echo $json; ?>;</script>
-	<script defer src="/u.js"></script>
+	<script nonce="<?php echo $nonce; ?>">window.U = <?php echo $json; ?>;const l = document.getElementById('fa'); l.onload = () => { l.rel = 'stylesheet'; };</script>
+	<script defer nonce="<?php echo $nonce; ?>" src="/u.js"></script>
 	<meta property="og:title" content="<?php echo $meta['og_title'] ?? $page['title']; ?>">
 	<meta property="og:description" content="<?php echo $meta['og_description'] ?? $meta['description'] ?? ''; ?>">
 	<meta property="og:type" content="<?php echo $meta['og_type'] ?? ''; ?>">

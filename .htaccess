@@ -1,6 +1,29 @@
 DirectoryIndex u.php
 
+ExpiresActive On
+ExpiresDefault "access plus 0 seconds"
+
+ExpiresByType image/jpeg "access plus 30 days"
+ExpiresByType image/png "access plus 30 days"
+ExpiresByType image/gif "access plus 30 days"
+ExpiresByType image/webp "access plus 30 days"
+ExpiresByType image/svg+xml "access plus 30 days"
+ExpiresByType image/avif "access plus 30 days"
+
+ExpiresByType font/woff "access plus 365 days"
+ExpiresByType font/woff2 "access plus 365 days"
+ExpiresByType application/vnd.ms-fontobject "access plus 365 days"
+ExpiresByType application/x-font-ttf "access plus 365 days"
+
+ExpiresByType text/css "access plus 7 days"
+ExpiresByType application/javascript "access plus 7 days"
+ExpiresByType text/javascript "access plus 7 days"
+
 RewriteEngine On
+
+RewriteBase /
+RewriteCond %{HTTP_HOST} ^www\.(.*)$ [NC]
+RewriteRule ^(.*)$ https://%1/$1 [R=301,L]
 
 RewriteCond %{REQUEST_FILENAME} -f [OR]
 RewriteCond %{REQUEST_FILENAME} -d
